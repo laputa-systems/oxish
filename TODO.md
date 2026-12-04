@@ -20,12 +20,3 @@ Next: 4
 - **Fix with:** refactor-benchmarks
 - **Effort:** M
 
-### OXSH-3 · P3 · Tag releases cannot resolve the patched graviola
-
-- **Area:** CI · release
-- **Where:** .github/workflows/release.yml (cargo-dist generated); dist-workspace.toml
-- **Problem:** Cargo.toml patches graviola to ../graviola (ssh-build vendor/graviola). The cargo-dist release workflow checks out only this repository, so plan and build jobs fail on a tag push the same way pull-request jobs did before the ci.yml fix. The pull_request trigger was removed because the fork has never tagged a release here; oxish binaries ship through laputa-systems/ssh-build.
-- **Recommendation:** If this fork should publish its own releases, add the pinned ssh-build checkout and link to the dist jobs through dist configuration (or allow-dirty for ci) and regenerate; otherwise delete the dist release workflow.
-- **Fix with:** build-repos
-- **Effort:** S
-
