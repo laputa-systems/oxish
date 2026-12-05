@@ -19,7 +19,7 @@ If any features you need are missing, please open an issue or submit a pull requ
 
 ## Limitations
 
-- Only supports Linux and macOS for now (looking for a Windows contributor)
+- Supports Linux (x86_64, aarch64) and Apple-silicon macOS only
 - Only supports public key authentication for now
 - No SFTP support yet
 - Requires clients with support for mlkem768x25519-sha256 key exchange (OpenSSH 9.9+)
