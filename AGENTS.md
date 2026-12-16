@@ -1,3 +1,7 @@
+## Scope
+
+Owner decision, 2026-12-16: demand-driven library work for named XSH, ssh-build and other actual fleet consumers. Keep security, interoperability and explicitly authorized OpenSSL replacement work; no general OpenSSH server replacement or speculative feature-parity campaign. Qualify changes against the affected consumer and its existing security contract.
+
 ## Verification
 
 `make clean` removes this checkout’s build output in `./target`. It refuses symlinks and ordinary files at those paths.
