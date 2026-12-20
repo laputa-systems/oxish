@@ -40,7 +40,7 @@ pub(crate) use exec::{GitProcess, Output, STOP_LIMIT};
 ///
 /// The session process runs as the server's user (the server refuses to run as root) with an
 /// empty environment. It receives the connection and the negotiated state over a Unix socket
-/// and the validated Git policy directories as arguments.
+/// and the validated Git policy paths as arguments.
 pub(crate) async fn spawn(
     state: SessionState<ServerHostKey<'_>>,
     stream: TcpStream,
@@ -53,6 +53,7 @@ pub(crate) async fn spawn(
     command
         .arg(server.policy.repo_root())
         .arg(server.policy.git_dir())
+        .args(server.policy.repositories())
         .env_clear()
         .stdin(Stdio::from(OwnedFd::from(child_sock)))
         .stdout(Stdio::null())

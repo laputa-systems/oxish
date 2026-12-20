@@ -49,6 +49,17 @@ impl Server {
             rustix::process::geteuid().as_raw() != 0,
             "refusing to run as root; use a dedicated unprivileged Git account"
         );
+        policy.check_repositories()?;
+        match policy.repositories() {
+            Some(_) => anyhow::ensure!(
+                account.keys.iter().all(|key| key.options.git_scope.is_some()),
+                "with a repositories file every key needs a git-read or git-write scope"
+            ),
+            None => anyhow::ensure!(
+                account.keys.iter().all(|key| key.options.git_scope.is_none()),
+                "a git-read or git-write scope needs a repositories file"
+            ),
+        }
         Ok(Self {
             provider,
             host_keys,

@@ -120,7 +120,10 @@ async fn main() -> anyhow::Result<()> {
     else {
         anyhow::bail!("--repo-root, --git-dir and --authorized-keys are required");
     };
-    let policy = GitPolicy::new(repo_root, git_dir).context("unsafe git configuration")?;
+    let mut policy = GitPolicy::new(repo_root, git_dir).context("unsafe git configuration")?;
+    if let Some(file) = &args.repositories {
+        policy = policy.with_repositories(file).context("unsafe git configuration")?;
+    }
     let name = Username::try_from(args.user).context("invalid --user")?;
     let account = Account::from_file(name, authorized_keys, provider)?;
 
@@ -134,7 +137,8 @@ async fn main() -> anyhow::Result<()> {
 }
 
 #[derive(Debug, Parser)]
-#[command(about = "Git-only SSH server: public-key authentication, git-upload-pack and git-receive-pack")]
+#[command(about = "Git-only SSH server: public-key authentication, git-upload-pack and git-receive-pack \
+(and git-upload-archive with --repositories)")]
 struct Args {
     /// TCP port to listen on (or set LISTEN_FDS for socket activation)
     #[clap(short, long)]
@@ -163,9 +167,14 @@ struct Args {
     /// Trusted directory with `git`, `git-upload-pack` and `git-receive-pack` (a git-build install)
     #[clap(long, required_unless_present = "generate_host_key")]
     git_dir: Option<PathBuf>,
-    /// authorized_keys-format file; every key needs `git-access="read"` or `git-access="write"`
+    /// authorized_keys-format file; every key needs `git-access="read"` or `git-access="write"`,
+    /// or with --repositories `git-read="DIR,..."` and/or `git-write="DIR,..."` (`*` for all)
     #[clap(long, required_unless_present = "generate_host_key")]
     authorized_keys: Option<PathBuf>,
+    /// TOML file of `"public/name" = "directory"` lines: serve only these names (with or without
+    /// `.git`), each to the keys whose scope holds its directory; read again for every command
+    #[clap(long)]
+    repositories: Option<PathBuf>,
     /// The one SSH user name clients must use
     #[clap(long, default_value = "git")]
     user: String,

@@ -19,7 +19,7 @@ use tokio::{
 };
 use tracing::{debug, error, info, instrument, warn};
 
-use crate::{Connection, Error, receive};
+use crate::{Connection, Error, private_file::read_private_file, receive};
 
 #[instrument(name = "authentication", skip(session_id, conn, account, provider), fields(addr = %conn.addr))]
 pub(crate) async fn authenticate<T: AsyncRead + AsyncWrite + Unpin>(
@@ -307,49 +307,15 @@ impl Account {
     ///
     /// Fails closed: the file and its directory must belong to the server user and not be
     /// writable by anyone else, the file must not be a symlink, and every non-comment line
-    /// must be a valid key carrying an explicit `git-access` option. Any other option, a
-    /// duplicate option, or an unparsable line is an error rather than a skipped entry.
+    /// must be a valid key carrying either `git-access` or a `git-read`/`git-write` scope. Any
+    /// other option, a duplicate option, or an unparsable line is an error rather than a
+    /// skipped entry.
     pub fn from_file(
         name: Username,
         path: &Path,
         provider: &dyn CryptoProvider,
     ) -> anyhow::Result<Self> {
-        use std::{
-            fs::OpenOptions,
-            io::Read as _,
-            os::unix::fs::{MetadataExt as _, OpenOptionsExt as _},
-        };
-
-        let euid = rustix::process::geteuid().as_raw();
-        let check = |meta: &std::fs::Metadata, what: &Path| -> anyhow::Result<()> {
-            anyhow::ensure!(
-                meta.uid() == euid && meta.mode() & 0o022 == 0,
-                "{} must be owned by the server user and not writable by others",
-                what.display()
-            );
-            Ok(())
-        };
-
-        let parent = match path.parent() {
-            Some(parent) if !parent.as_os_str().is_empty() => parent,
-            _ => Path::new("."),
-        };
-        check(&std::fs::metadata(parent).context("authorized keys directory")?, parent)?;
-
-        let mut file = OpenOptions::new()
-            .read(true)
-            .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC)
-            .open(path)
-            .with_context(|| format!("failed to open authorized keys file `{}`", path.display()))?;
-        let meta = file.metadata()?;
-        anyhow::ensure!(meta.is_file(), "{} is not a regular file", path.display());
-        check(&meta, path)?;
-        anyhow::ensure!(meta.len() <= MAX_KEY_FILE_BYTES, "{} is too large", path.display());
-
-        let mut contents = String::new();
-        file.read_to_string(&mut contents)
-            .with_context(|| format!("failed to read `{}`", path.display()))?;
-
+        let contents = read_private_file(path, "authorized keys")?;
         let mut keys = Vec::new();
         for (index, line) in contents.lines().enumerate() {
             let line = line.trim();
@@ -360,8 +326,8 @@ impl Account {
             let key = AuthorizedKey::from_str(line, provider)
                 .with_context(|| format!("{}:{number}: invalid key or unsupported option", path.display()))?;
             anyhow::ensure!(
-                key.options.git_access.is_some(),
-                "{}:{number}: missing git-access option",
+                key.options.git_access.is_some() || key.options.git_scope.is_some(),
+                "{}:{number}: missing git-access, git-read or git-write option",
                 path.display()
             );
             anyhow::ensure!(
@@ -430,7 +396,6 @@ const MAX_ATTEMPTS: u8 = 6;
 
 /// Time from the end of key exchange to a successful public-key login
 const AUTHENTICATION_TIMEOUT: Duration = Duration::from_secs(30);
-const MAX_KEY_FILE_BYTES: u64 = 1 << 20;
 const MAX_KEYS: usize = 1024;
 
 const SUPPORTED_METHODS: &[MethodName<'_>] = &[MethodName::PublicKey];
