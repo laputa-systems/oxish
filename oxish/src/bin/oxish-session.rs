@@ -15,11 +15,15 @@ async fn main() -> anyhow::Result<()> {
 
     require_supported_cpu()?;
     let mut args = env::args_os().skip(1);
-    let (Some(repo_root), Some(git_dir), None) = (args.next(), args.next(), args.next()) else {
-        anyhow::bail!("usage: oxish-session <repository-root> <git-directory>");
+    let (Some(repo_root), Some(git_dir), repositories, None) = (args.next(), args.next(), args.next(), args.next())
+    else {
+        anyhow::bail!("usage: oxish-session <repository-root> <git-directory> [<repositories-file>]");
     };
 
-    let policy = GitPolicy::new(&PathBuf::from(repo_root), &PathBuf::from(git_dir))
+    let mut policy = GitPolicy::new(&PathBuf::from(repo_root), &PathBuf::from(git_dir))
         .context("invalid git policy")?;
+    if let Some(file) = repositories {
+        policy = policy.with_repositories(&PathBuf::from(file)).context("invalid git policy")?;
+    }
     Ok(resume(DEFAULT_PROVIDER, policy)?.run().await?)
 }

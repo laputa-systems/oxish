@@ -10,7 +10,6 @@ use anyhow::Context as _;
 use proto::{
     Completion, Decode, Decoded, Encode, HostKeys, Identification, IdentificationError, Ignore,
     IncomingPacket, PROTOCOL, ProtoError, ReadState, ServerHostKey, SessionHostKey, WriteState,
-    auth::KeyOptions,
     crypto::{CryptoError, CryptoProvider, Digest, HandshakeBuffer, KeyLengths, KeySourceSide},
     key_exchange::{
         Established, Identities, InitialKeyExchangeState, KeyExchangeOutput, StrictKeyExchange,
@@ -28,8 +27,11 @@ mod cpu;
 pub use cpu::{MissingCpuFeature, require_supported_cpu};
 mod host_keys;
 pub use host_keys::load_host_keys;
+mod private_file;
 mod git;
-pub use git::{GitAccess, GitCommand, GitPolicy, GitService, PolicyError, validate_protocol};
+pub use git::{
+    GitAccess, GitCommand, GitPolicy, GitScope, GitService, KeyOptions, PolicyError, validate_protocol,
+};
 mod authentication;
 pub use authentication::{Account, AuthError, Username};
 mod session;
