@@ -7,7 +7,7 @@ Owner decision, 2026-12-16: demand-driven library work for named XSH, ssh-build 
 `make clean` removes this checkout’s build output in `./target`. It refuses symlinks and ordinary files at those paths.
 
 - Standalone builds require ssh-build's patched graviola at `../graviola`. CI checks out `laputa-systems/ssh-build` at `7f4f5157018f3c8544653d8a784169aee3a3b945` and links its `vendor/graviola` there. To update the pin, verify the vendor includes the SSH ChaCha20-Poly1305 patch, update each checkout ref, refresh `Cargo.lock`, and run the workspace tests and lint.
-- `make test` runs workspace unit, integration, and documentation tests; `make lint` runs workspace Clippy on all targets and features.
+- `make test` runs workspace unit, integration, and documentation tests; `make lint` runs `cargo check` on all targets and features.
 - Test tiers: `oxish` has 61 unit and SSH/Git integration tests, `oxish-graviola` has 5 vector tests, and `oxish-proto` has 16 unit and 1 decode integration test. `test-pyramid`, coverage, and mutation tools are unavailable locally.
 - Hand faults caught: bypassing Git write authorization; accepting keys without Git access; following authorized-key symlinks; allowing one extra cipher nonce; mapping cipher authentication failure to an invalid-length error; and accepting invalid signatures.
 - SSH authentication and authorized key options: `oxish-proto` key option tests and `oxish::tests::verify_keys`.

@@ -365,7 +365,7 @@ is one alternative when an abstraction boundary is worth the added complexity.
 
 #### Type exhaustiveness
 
-Public enums should be marked as _either_ `#[non_exhaustive]` or `#[allow(clippy::exhaustive_enums)]`.
+Mark a public enum `#[non_exhaustive]` unless callers should match it exhaustively.
 The latter is suitable for enums that are already complete by definition.  For example:
 `enum CoinFlip { Heads, Tails }` is complete.  Err on the side of marking something `#[non_exhaustive]`.
 

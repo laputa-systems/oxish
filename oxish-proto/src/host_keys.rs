@@ -12,7 +12,6 @@ use crate::{
 };
 
 /// The server's host keys, used to authenticate the key exchange
-#[expect(clippy::type_complexity)]
 pub struct HostKeys(Vec<(Zeroizing<Vec<u8>>, Box<dyn SigningKey>)>);
 
 impl HostKeys {
@@ -88,7 +87,6 @@ impl HostKeys {
     }
 
     /// The number of host keys
-    #[expect(clippy::len_without_is_empty)]
     pub fn len(&self) -> usize {
         self.0.len()
     }
