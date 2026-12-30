@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/oxish",
+    "id": "OXSH-2"
+  },
+  "title": "Benchmark SSH and Git transfer workloads",
+  "priority": "P3",
+  "state": "open",
+  "problem": "There is no repository benchmark harness for SSH session traffic or Git transfers, so changes on those paths lack a repeatable performance workload.",
+  "recommendation": "Define representative small and large SSH and Git workloads with edit and change entry points and measure them on suitable hardware.",
+  "scope": [
+    "oxish/src/session/connections.rs",
+    "oxish/src/git.rs"
+  ]
+}

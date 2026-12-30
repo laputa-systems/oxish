@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/oxish",
+    "id": "OXSH-1"
+  },
+  "title": "Cover server command line behavior",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The server command line flags and exit statuses have no identified boundary test; changes to argument validation and startup diagnostics can regress without focused coverage.",
+  "recommendation": "Add process-level tests for supported and invalid argument combinations, with a negative control for a real contract.",
+  "scope": [
+    "oxish/src/bin/oxish-server.rs",
+    "AGENTS.md"
+  ]
+}
